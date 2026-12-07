@@ -1,0 +1,154 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Filet de sécurité global : refus par défaut
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitives globales durcies
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'mamadoutanou48@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidHex(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isValidSizes(sizes) {
+      return sizes is list
+        && sizes.size() >= 0
+        && sizes.size() <= 6
+        && sizes.hasOnly(['M', 'L', 'XL', 'XXL']);
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'name', 'category', 'color', 'colorLabel', 'price', 'sizes',
+          'visible', 'outOfStock', 'imageUrl', 'hasCustomMedia',
+          'description', 'fabric', 'fit', 'sortOrder', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'name', 'category', 'color', 'colorLabel', 'price', 'sizes',
+          'visible', 'outOfStock', 'stock', 'imageUrl', 'hasCustomMedia',
+          'description', 'fabric', 'fit', 'sortOrder', 'updatedAt', 'updatedBy'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.category in ['tshirt', 'pullover']
+        && data.color in ['noir', 'beige', 'blanc']
+        && data.colorLabel is string && data.colorLabel.size() >= 1 && data.colorLabel.size() <= 40
+        && data.price is number && data.price >= 0 && data.price <= 1000000
+        && isValidSizes(data.sizes)
+        && data.visible is bool
+        && data.outOfStock is bool
+        && (!('stock' in data) || (data.stock is number && data.stock >= 0 && data.stock <= 100000))
+        && data.imageUrl is string && data.imageUrl.size() <= 300
+        && data.hasCustomMedia is bool
+        && data.description is string && data.description.size() <= 400
+        && data.fabric is string && data.fabric.size() <= 120
+        && data.fit is string && data.fit.size() <= 80
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 9999
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['noir', 'beige', 'blanc', 'whatsappNumber', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['noir', 'beige', 'blanc', 'whatsappNumber', 'updatedAt', 'updatedBy'])
+        && isValidHex(data.noir)
+        && isValidHex(data.beige)
+        && isValidHex(data.blanc)
+        && data.whatsappNumber is string && data.whatsappNumber.size() >= 8 && data.whatsappNumber.size() <= 30
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidMedia(data) {
+      return data.keys().hasAll(['dataUrl', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['dataUrl', 'updatedAt', 'updatedBy'])
+        && data.dataUrl is string
+        && data.dataUrl.size() >= 15
+        && data.dataUrl.size() <= 350000
+        && data.dataUrl.matches('^data:image\\/.*')
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    // Produits TERANGA
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (existing().visible == true || isAdmin());
+      allow list: if resource.data.visible == true || isAdmin();
+      allow create: if isAdmin() && isValidId(productId) && isValidProduct(incoming());
+      allow update: if isAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'color', 'colorLabel', 'price', 'sizes',
+          'visible', 'outOfStock', 'stock', 'imageUrl', 'hasCustomMedia',
+          'description', 'fabric', 'fit', 'sortOrder', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // Paramètres publics de la boutique (document 'store' uniquement)
+    match /settings/{settingId} {
+      allow get: if settingId == 'store';
+      allow list: if false;
+      allow create: if isAdmin() && settingId == 'store' && isValidSettings(incoming());
+      allow update: if isAdmin()
+        && settingId == 'store'
+        && isValidSettings(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'noir', 'beige', 'blanc', 'whatsappNumber', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if false;
+    }
+
+    // Médias compressés associés aux produits
+    match /productMedia/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(mediaId) && isValidMedia(incoming());
+      allow update: if isAdmin()
+        && isValidId(mediaId)
+        && isValidMedia(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['dataUrl', 'updatedAt', 'updatedBy']);
+      allow delete: if isAdmin() && isValidId(mediaId);
+    }
+
+    // Liste des administrateurs
+    match /admins/{uid} {
+      allow get: if isVerified() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Sonde de connexion Firestore au démarrage
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+  }
+}

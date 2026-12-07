@@ -1,0 +1,363 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+ * SYSTÈME DE DESIGN CENTRALISÉ TERANGA
+ * Modifiez les variables ci-dessous pour ajuster couleurs, polices, formes et
+ * espacements à un seul endroit. Toutes les nuances sont générées via color-mix().
+ * ============================================================================ */
+:root {
+  /* 1. Couleurs maîtresses */
+  --brand-noir: #0C0D10;
+  --brand-beige: #C8BBA6;
+  --brand-blanc: #F5F3EE;
+  --brand-accent: #1A3D8F;
+  --accent-fg: #F5F3EE;
+
+  /* Nuances dérivées (mode clair — contrastes AA garantis) */
+  --surface-bg: var(--brand-blanc);
+  --surface-fg: var(--brand-noir);
+  --surface-secondary: color-mix(in srgb, var(--brand-beige) 22%, var(--brand-blanc));
+  --surface-card: color-mix(in srgb, var(--brand-beige) 12%, var(--brand-blanc));
+  --surface-elevated: color-mix(in srgb, var(--brand-beige) 30%, var(--brand-blanc));
+  --surface-fg-muted: color-mix(in srgb, var(--brand-noir) 68%, var(--brand-blanc));
+  --surface-fg-subtle: color-mix(in srgb, var(--brand-noir) 52%, var(--brand-blanc));
+  --surface-border: color-mix(in srgb, var(--brand-noir) 14%, transparent);
+  --surface-border-strong: color-mix(in srgb, var(--brand-noir) 34%, transparent);
+
+  /* 2. Polices (3 familles max + secours) */
+  --font-display: 'Unbounded', 'Arial Black', sans-serif;
+  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-signature: 'Bodoni Moda', Georgia, serif;
+
+  /* 3. Espacements & Rythme éditorial (aéré) */
+  --container-max: 84rem;
+  --section-py: clamp(4.5rem, 8vw, 7.25rem);
+  --grid-gap: clamp(0.75rem, 2vw, 1.75rem);
+
+  /* 4. Formes (légèrement arrondies) */
+  --radius-card: 6px;
+  --radius-control: 4px;
+
+  /* 5. Courbe & durées de motion */
+  --teranga-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fast: 180ms;
+  --motion-slow: 620ms;
+}
+
+.dark {
+  --brand-accent: #82A6FF;
+  --accent-fg: #0C0D10;
+
+  /* Nuances dérivées (mode sombre — compensation optique & AA) */
+  --surface-bg: var(--brand-noir);
+  --surface-fg: var(--brand-blanc);
+  --surface-secondary: color-mix(in srgb, var(--brand-blanc) 5%, var(--brand-noir));
+  --surface-card: color-mix(in srgb, var(--brand-blanc) 4%, var(--brand-noir));
+  --surface-elevated: color-mix(in srgb, var(--brand-blanc) 9%, var(--brand-noir));
+  --surface-fg-muted: color-mix(in srgb, var(--brand-blanc) 72%, var(--brand-noir));
+  --surface-fg-subtle: color-mix(in srgb, var(--brand-blanc) 56%, var(--brand-noir));
+  --surface-border: color-mix(in srgb, var(--brand-blanc) 15%, transparent);
+  --surface-border-strong: color-mix(in srgb, var(--brand-blanc) 34%, transparent);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    background-color: var(--surface-bg);
+    color: var(--surface-fg);
+    transition:
+      background-color 300ms var(--teranga-ease),
+      color 300ms var(--teranga-ease);
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      scroll-snap-type: y proximity;
+      scroll-padding-top: 4rem;
+    }
+  }
+
+  body {
+    background-color: var(--surface-bg);
+    color: var(--surface-fg);
+    overflow-x: clip;
+    transition:
+      background-color 300ms var(--teranga-ease),
+      color 300ms var(--teranga-ease);
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  /* Focus visible haute accessibilité AA */
+  :focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-signature {
+  font-family: var(--font-signature);
+  font-style: italic;
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+/* Utilitaires pilotés par les variables CSS */
+.teranga-container {
+  max-width: var(--container-max);
+  margin-inline: auto;
+}
+
+.teranga-section-pad {
+  padding-block: var(--section-py);
+}
+
+.teranga-radius-card {
+  border-radius: var(--radius-card);
+}
+
+.teranga-radius-control {
+  border-radius: var(--radius-control);
+}
+
+.teranga-slide {
+  min-height: calc(100svh - 4rem);
+  scroll-snap-align: start;
+}
+
+/* Transition douce de 300 ms pour l'aperçu des couleurs en direct */
+.teranga-color-surface {
+  transition:
+    background-color 300ms var(--teranga-ease),
+    color 300ms var(--teranga-ease),
+    border-color 300ms var(--teranga-ease);
+}
+
+/* Intro : tracé de l'arche du logo en <= 1,2 s */
+@keyframes terangaArchDraw {
+  from {
+    stroke-dashoffset: 110;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes terangaTDraw {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-arch-draw {
+  stroke-dasharray: 110;
+  stroke-dashoffset: 110;
+  animation: terangaArchDraw 850ms var(--teranga-ease) forwards;
+}
+
+.animate-t-draw {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: terangaTDraw 320ms var(--teranga-ease) 560ms forwards;
+}
+
+/* Hero : lettres qui montent derrière un masque */
+@keyframes terangaLetterUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-hero-letter {
+  animation: terangaLetterUp 680ms var(--teranga-ease) both;
+}
+
+/* Apparition standard (montée 24 px + fondu) */
+@keyframes terangaFadeUp24 {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-reveal-up {
+  animation: terangaFadeUp24 620ms var(--teranga-ease) both;
+}
+
+/* Cascade produits (utilisé après changement de filtre) */
+@keyframes terangaCardIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-card-cascade {
+  animation: terangaCardIn 540ms var(--teranga-ease) both;
+}
+
+/* Rebond du compteur panier (1 -> 1.25 -> 1) */
+@keyframes terangaCartBounce {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-cart-bounce {
+  animation: terangaCartBounce 240ms var(--teranga-ease) both;
+}
+
+/* Panier : fond + panneau latéral en 350 ms */
+@keyframes terangaBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes terangaDrawerIn {
+  from {
+    opacity: 0.6;
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-backdrop-in {
+  animation: terangaBackdropIn 250ms var(--teranga-ease) both;
+}
+
+.animate-drawer-in {
+  animation: terangaDrawerIn 350ms var(--teranga-ease) both;
+}
+
+/* Insertion en fondu d'une ligne dans le panier */
+@keyframes terangaCartLineIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-cart-line {
+  animation: terangaCartLineIn 240ms var(--teranga-ease) both;
+}
+
+/* Espace admin : ouverture fondu + léger glissement, onglets 200 ms */
+@keyframes terangaAdminIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes terangaTabFade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-admin-in {
+  animation: terangaAdminIn 250ms var(--teranga-ease) both;
+}
+
+.animate-tab-fade {
+  animation: terangaTabFade 200ms var(--teranga-ease) both;
+}
+
+/* Modale aperçu rapide */
+@keyframes terangaModalIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-modal-in {
+  animation: terangaModalIn 250ms var(--teranga-ease) both;
+}
+
+/* Respect strict de prefers-reduced-motion : tout s'affiche immédiatement */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+    scroll-snap-type: none;
+  }
+  .animate-arch-draw,
+  .animate-t-draw,
+  .animate-hero-letter,
+  .animate-reveal-up,
+  .animate-card-cascade,
+  .animate-cart-bounce,
+  .animate-backdrop-in,
+  .animate-drawer-in,
+  .animate-cart-line,
+  .animate-admin-in,
+  .animate-tab-fade,
+  .animate-modal-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

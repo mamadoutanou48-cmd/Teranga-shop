@@ -1,0 +1,6 @@
+{
+  "name": "TERANGA — Streetwear Dakar",
+  "description": "L'hospitalité se porte. Vestiaire streetwear essentiel conçu à Dakar, Sénégal. Commande directe sur WhatsApp, paiement Wave ou à la livraison.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

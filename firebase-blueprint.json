@@ -1,0 +1,218 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Article de streetwear TERANGA (T-shirt ou Pull-over) affiché dans la boutique.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nom de l'article"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["tshirt", "pullover"],
+          "description": "Catégorie du vêtement"
+        },
+        "color": {
+          "type": "string",
+          "enum": ["noir", "beige", "blanc"],
+          "description": "Identifiant de couleur"
+        },
+        "colorLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Libellé de couleur affiché"
+        },
+        "price": {
+          "type": "number",
+          "description": "Prix en F CFA"
+        },
+        "sizes": {
+          "type": "array",
+          "description": "Tailles disponibles (M, L, XL, XXL)"
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "Visibilité publique dans la boutique"
+        },
+        "outOfStock": {
+          "type": "boolean",
+          "description": "Indique si l'article est épuisé"
+        },
+        "stock": {
+          "type": "number",
+          "description": "Quantité disponible en stock"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Chemin ou URL de l'image produit"
+        },
+        "hasCustomMedia": {
+          "type": "boolean",
+          "description": "Indique si une photo personnalisée est stockée dans productMedia"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Description courte du vêtement"
+        },
+        "fabric": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Matière et grammage"
+        },
+        "fit": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Coupe du vêtement"
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Ordre d'affichage"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Date de dernière mise à jour serveur"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID du propriétaire"
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "color",
+        "colorLabel",
+        "price",
+        "sizes",
+        "visible",
+        "outOfStock",
+        "imageUrl",
+        "hasCustomMedia",
+        "description",
+        "fabric",
+        "fit",
+        "sortOrder",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Paramètres globaux de la boutique TERANGA (couleurs et numéro WhatsApp).",
+      "type": "object",
+      "properties": {
+        "noir": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Couleur principale sombre"
+        },
+        "beige": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Couleur sable"
+        },
+        "blanc": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Couleur blanc cassé"
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 30,
+          "description": "Numéro WhatsApp de réception des commandes"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Date de dernière mise à jour serveur"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID du propriétaire"
+        }
+      },
+      "required": ["noir", "beige", "blanc", "whatsappNumber", "updatedAt", "updatedBy"]
+    },
+    "ProductMedia": {
+      "title": "ProductMedia",
+      "description": "Image WebP compressée téléversée par le propriétaire pour un produit.",
+      "type": "object",
+      "properties": {
+        "dataUrl": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 350000,
+          "description": "Image encodée en data URL WebP/JPEG"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID du propriétaire"
+        }
+      },
+      "required": ["dataUrl", "updatedAt", "updatedBy"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Liste blanche des propriétaires autorisés.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner"]
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Catalogue des produits TERANGA"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Paramètres publics de la marque (document store)"
+    },
+    "/productMedia/{mediaId}": {
+      "schema": { "$ref": "#/entities/ProductMedia" },
+      "description": "Médias compressés téléversés par l'admin"
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Registre des administrateurs autorisés"
+    }
+  }
+}
